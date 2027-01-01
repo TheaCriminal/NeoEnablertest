@@ -1,5 +1,125 @@
 # Changelog
 
+## 0.9.1
+
+Restart the console before you switch to this version, and do not load an older NeoEnabler first.
+
+### Added
+
+- **Patch updates** at the top of the panel: the last 5 games that were added to NeoEnabler or got new patches. The arrows
+  scroll to older updates and back. Select a game you have installed to open its patches. The list comes with the patch update.
+- **GPU Boost and CPU Boost in the status**, with their state, their clock and a button to turn each one on or off. The
+  clock is the current one while a game runs, and the one that will be used when no game is open. State and clock update
+  by themselves every two seconds. The panel for older browsers now has these controls too.
+
+### Changed
+
+- **GPU Boost and CPU Boost are now on by default** on firmware 13.20 and 13.60, the versions they work on. The first
+  time you open this version it turns both on, also if you had them off, and shows a notice on the screen. If you turn
+  one off after that, it stays off.
+- The GPU clock and CPU clock tabs are now called GPU Boost and CPU Boost, and show whether each one is on.
+- **GPU Boost uses 2350 MHz by default on the PS5 Pro.** The standard PS5 stays at 2200 MHz. If you have a PS5 Pro, 2200 MHz
+  saved by an older version changes to 2350 MHz once; you can pick another value in the GPU Boost tab.
+- Boost choices are saved right away, so the Save Settings button is gone.
+
+### Fixed
+
+- **The panel opens right away without internet.** At startup, the panel did not answer until the patch update finished,
+  which took up to 30 seconds on a network without internet. The update now runs in the background, at startup and with
+  Update Patches, and the panel shows the result when it is done.
+- Games started while the patches are being updated are now handled as usual, with Pro mode and 8GB Mode.
+
+## 0.9.0
+
+Restart the console before you switch to this version, and do not load an older NeoEnabler first.
+
+Most of the firmware work in this version comes from [drakmor](https://github.com/drakmor), in
+[pull request #62](https://github.com/gasb07/NeoEnabler/pull/62).
+
+### Added
+
+- **Pro mode on more firmware versions**, contributed by [drakmor](https://github.com/drakmor). It now has data for 63
+  firmware versions from 1.00 to 13.60. Before, Pro mode started at 4.00.
+- **8GB Mode on more firmware versions**, contributed by [drakmor](https://github.com/drakmor), with data for the same
+  63 versions. Versions that nobody has tested on a console yet are experimental.
+- **More safety checks before changing the system**, contributed by [drakmor](https://github.com/drakmor). NeoEnabler
+  checks the place it changes first, and undoes the change if a step fails.
+- Pro mode can be turned on right after a console restart.
+
+### Fixed
+
+- **8GB Mode when NeoEnabler loads first.** If NeoEnabler started before ps-patch-system had finished loading, 8GB Mode
+  stayed unavailable until NeoEnabler was sent again. NeoEnabler now waits and turns 8GB Mode on by itself.
+- In that situation, game patches that need 8GB Mode and "Keep 8GB Mode on" are no longer turned off.
+- 8GB Mode keeps working when other payloads use the same area of the system, and Quit cleans up the part it used.
+- The GPU clock can be read on firmware 8.60 and earlier, contributed by [drakmor](https://github.com/drakmor).
+
+## 0.9.0-experimental.2
+
+This is a test version. For everyday use, stay on 0.8.1. It includes everything from 0.8.1 and from 0.9.0-experimental,
+which is mostly the work of [drakmor](https://github.com/drakmor), from
+[pull request #62](https://github.com/gasb07/NeoEnabler/pull/62).
+
+Restart the console before you switch to it, and do not load an older NeoEnabler first. To report a result, open an
+issue with your firmware, your console model, whether the game started in Pro mode and with 8GB Mode, and the log from
+`http://<PS5 IP>:8765/logs`. Save the log before you turn the console off.
+
+### Fixed
+
+- **8GB Mode when NeoEnabler loads first.** If NeoEnabler started before ps-patch-system had finished loading, 8GB Mode
+  stayed unavailable until NeoEnabler was sent again. NeoEnabler now waits and turns 8GB Mode on by itself.
+- In that situation, game patches that need 8GB Mode and "Keep 8GB Mode on" are no longer turned off.
+- Resident Evil 6 (CUSA03840) has its own patches, because the ones for the other versions did not work on it.
+
+### Added since 0.9.0-experimental
+
+- Pro mode and 8GB Mode on firmware 14.42, from 0.8.1, contributed by [kildahldev](https://github.com/kildahldev). It
+  worked on a console with 0.8.1, but has not been tested with this version yet.
+- NieR Replicant patches (CUSA18742), from 0.8.1, contributed by [hanabiratachi](https://github.com/hanabiratachi)
+
+## 0.9.0-experimental
+
+This is a test version. It was tested on a console with firmware 13.20 only. For everyday use, stay on 0.8.0.
+
+Restart the console before you switch to it, and do not load an older NeoEnabler first. To report a result, open an
+issue with your firmware, your console model, whether the game started in Pro mode and with 8GB Mode, and the log from
+`http://<PS5 IP>:8765/logs`. Save the log before you turn the console off.
+
+### Contributed by drakmor
+
+Most of this version is the work of [drakmor](https://github.com/drakmor), from
+[pull request #62](https://github.com/gasb07/NeoEnabler/pull/62):
+
+- **Pro mode on more firmware versions.** Added data for 63 firmware versions, from 1.00 to 13.60. Before, Pro mode
+  started at 4.00. Each version now has its own exact values, and NeoEnabler checks the code around the place it
+  changes before it changes anything.
+- **8GB Mode on more firmware versions.** Added data for the same 63 firmware versions. Before, 8GB Mode covered only
+  10.01, 12.02, 12.20, 12.70, 13.00, 13.20 and 13.60.
+- **8GB Mode memory check on firmware 9.00 and later.** The console can give a game one of two memory sizes there.
+  NeoEnabler now accepts both, and makes sure there is room for the larger one before the game starts.
+- **More safety checks.** NeoEnabler confirms that the system process is really paused before it changes it, checks
+  again that nothing changed in the meantime, and undoes the change if a step fails.
+- **GPU clock on firmware 8.60 and earlier.** These versions need a different request to read the GPU clock, and
+  NeoEnabler now uses it.
+- **Pro mode setting on firmware 13.00.** Corrected the value that NeoEnabler uses when it cannot find it by itself.
+
+Firmware versions that nobody has tested on a console yet are experimental.
+
+### Added on top of that work
+
+- Pro mode can be turned on right after a console restart, when the memory it uses still holds the original system data.
+- If the Pro mode data for a firmware version does not match the console, NeoEnabler searches for the right place, as
+  0.8.0 did (firmware 4.00 and later).
+- NeoEnabler still finds the Pro mode setting by itself when a game starts, as 0.8.0 did.
+- 8GB Mode keeps working when other payloads use the same area of the system, and Quit cleans up the part it used.
+- NeoEnabler recognizes and replaces what another NeoEnabler version left in memory for Pro mode.
+
+## 0.8.1
+
+- Pro mode and 8GB Mode on firmware 14.42 contributed by [kildahldev](https://github.com/kildahldev). It needs a
+  [version of ps-patch-system that supports 14.42](https://github.com/TheaCriminal/ps-patch-system/releases/tag/14.42v2).
+- NieR Replicant patches (CUSA18742) contributed by [hanabiratachi](https://github.com/hanabiratachi)
+
 ## 0.8.0
 
 - Experimental 8GB Mode for firmware 13.00 contributed by [arthurprogramming](https://github.com/arthurprogramming)
