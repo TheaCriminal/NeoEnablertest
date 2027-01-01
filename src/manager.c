@@ -779,12 +779,16 @@ static const char boost_script[] =
     "if(f.length<4||!el('boost-'+f[0]))continue;for(k=0;k<2;k++){e=el((k?'tab-':'boost-')+f[0]);if(e){e.className='state '+f[1];e.textContent=f[2];}}"
     "el('boost-'+f[0]+'-mhz').textContent=+f[3]?f[3]+' MHz':'';}again();};x.send();}again();})();</script>";
 
+/* The "Patch updates" banner is hidden while this file exists. */
+#define HIDE_UPDATES_PATH PS_CACHE_DIR "/hide-patch-updates"
+
 /* Status, game patches update, the advanced overrides and logs. In the legacy panel the forms carry legacy=1, so the
    answer is the legacy page again. */
 static void page_status(sbuf *b, int legacy) {
     int mem_ok = memory_available();
     const char *hid = legacy ? "<input type=hidden name=legacy value=1>" : "";
     int hz120 = video_120hz_state();
+    int banner_hidden = !access(HIDE_UPDATES_PATH, F_OK);
     shell_t s; int st = hook_state(&s);
     if (st == HOOK_OFF && v4_active(&s)) st = HOOK_ON;
     mb_snapshot memory; memory_check(&memory);
@@ -807,7 +811,8 @@ static void page_status(sbuf *b, int legacy) {
               "return to their original state when the game closes.</small></p><b>Game running</b><ul>%s</ul></div>"
               "<div class=card><h2>Game patches</h2><p id=patches-state>%s</p><small>Downloads the patches from the NeoEnabler repository "
               "into " PS_DIR ". Changed files are backed up to " PS_BACKUP_ROOT " first.</small>"
-              "<form method=post>%s<button formaction=/patches/update>Sync Patches</button></form></div>"
+              "<form method=post>%s<button formaction=/patches/update>Sync Patches</button>"
+              "<input type=hidden name=show value=%d><button formaction=/patches/banner>%s Patch Updates</button></form></div>"
               "<div class=card><h2>Advanced</h2>"
               "<form method=post>%s<input type=hidden name=on value=%d><b>120 Hz video output</b> "
               "<span class='state %s'>%s</span><br><small>Lowers input lag especially with VRR. 120 fps in some titles. Can cause issues. It also turns on by itself for a game whose patch needs it and off when that game closes.</small><br>"
@@ -823,7 +828,7 @@ static void page_status(sbuf *b, int legacy) {
               "<a href=/logs/download><button type=button>Download Logs</button></a>"
               "<button formaction=/logs/save>Save Logs</button><button formaction=/diagnostic/save>Save Diagnostic</button></form></div>"
               "<small style='text-align:center'>" VERSION "</small></aside>",
-              running, patches_esc, hid,
+              running, patches_esc, hid, banner_hidden, banner_hidden ? "Show" : "Hide",
               hid, hz120 != 1, hz120 == 1 ? "on" : "off", hz120 == 1 ? "enabled" : hz120 == 0 ? "disabled" : "unavailable",
               hz120 < 0 ? " disabled" : "", hz120 == 1 ? "Turn off" : "Turn on",
               hid, !force_neo, force_neo ? "on" : "off", force_neo ? "on" : "off", force_neo ? "Turn off" : "Turn on",
@@ -941,6 +946,7 @@ static const char recent_script[] =   /* also for the browsers of the legacy pan
     "a.onclick=function(){move(-1);};z.onclick=function(){move(1);};l.onscroll=state;window.addEventListener('resize',state);state();})();</script>";
 static void page_recent(sbuf *b, const game_t *g, int n, int legacy) {
     static recent_game list[RECENT_MAX];
+    if (!access(HIDE_UPDATES_PATH, F_OK)) return;
     size_t len; char *text = ps_read(PS_CACHE_DIR "/" PS_RECENT_NAME, PS_MAX_FILE, &len);
     int count = text ? recent_parse(text, list, RECENT_MAX) : 0;
     free(text);
@@ -2360,6 +2366,13 @@ int main(void) {
             log_line("panel: game patches update requested");
             patches_update(1);
             serve_page(fd, patches_message);
+        } else if (post && !strcmp(path, "/patches/banner")) {
+            char show[4]; int value = !form_value(form_body, "show", show, sizeof show) && !strcmp(show, "1");
+            int failed = value ? unlink(HIDE_UPDATES_PATH) && errno != ENOENT : write_file(HIDE_UPDATES_PATH, "", 0);
+            const char *amsg = failed ? "Patch updates banner: setting not saved"
+                                      : value ? "Patch updates banner shown" : "Patch updates banner hidden";
+            log_line("panel: %s", amsg);
+            serve_page(fd, amsg);
         } else if (!strcmp(method, "GET") && !strncmp(path, "/patches/status", 15)) {
             serve_patches_status(fd);
         } else if (post && !strcmp(path, "/boost/set")) {
