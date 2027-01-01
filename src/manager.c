@@ -848,7 +848,9 @@ static void page_status(sbuf *b, int legacy) {
                   "x.open('GET','/patches/status?'+new Date().getTime());x.onerror=again;"
                   "x.onload=function(){if(x.status!==200)return;var t=x.responseText,n=t.indexOf('\\n'),s=t.substring(0,n);"
                   "if(s==='changed'){window.location.replace('%s');return;}"
-                  "e.textContent=t.substring(n+1);if(s==='busy')again();};x.send();}again();})();</script>", legacy ? "/legacy" : "/");
+                  "e.textContent=t.substring(n+1);var m=document.getElementById('patches-msg');"
+                  "if(s==='busy'){if(m)m.textContent=e.textContent;again();}else if(m)m.parentNode.removeChild(m);};"
+                  "x.send();}again();})();</script>", legacy ? "/legacy" : "/");
 }
 
 /* Set for a request of the legacy panel (its paths, or legacy=1 in the form): pages answer with the legacy panel. */
@@ -934,12 +936,19 @@ static const char legacy_head[] =
     ".logs a,.logs button{display:block}.logs a{text-decoration:none}.logs button{width:100%;margin-right:0}"
     "</style></head><body>";
 
+/* The message above a page. The update message has an id: the status script keeps it current and removes it when done. */
+static void page_msg(sbuf *b, const char *msg) {
+    sb_printf(b, "<p class=msg%s>", msg == patches_message ? " id=patches-msg" : "");
+    sb_esc(b, msg);
+    sb_printf(b, "</p>");
+}
+
 static void legacy_header(sbuf *b, const char *msg) {
     uint32_t fw_raw = fw_raw_version();
     sb_printf(b, "%s<header><h1>NeoEnabler <small>FW %x.%02x</small></h1><a href=/legacy><button type=button>Home</button></a><a href=/legacy/list><button type=button>Games List</button></a>"
               "<form method=post action=/quit style='display:inline'><button class=danger>Quit</button></form></header><main>",
               legacy_head, (fw_raw >> 24) & 0xff, (fw_raw >> 16) & 0xff);
-    if (msg && msg[0]) { sb_printf(b, "<p class=msg>"); sb_esc(b, msg); sb_printf(b, "</p>"); }
+    if (msg && msg[0]) page_msg(b, msg);
 }
 
 /* "Patch updates" bar: the games of the saved list (patch_sync.h), five in view; the arrows scroll it sideways. An installed game
@@ -1065,7 +1074,7 @@ static void serve_page(int fd, const char *msg) {
     sbuf b = {0};
     page_header(&b, "games");
     sb_printf(&b, "<main>");
-    if (msg) { sb_printf(&b, "<p class=msg>"); sb_esc(&b, msg); sb_printf(&b, "</p>"); }
+    if (msg) page_msg(&b, msg);
     int n; game_t *g = games_scan(&n);
     page_recent(&b, g, n, 0);
     sb_printf(&b, "<div class=layout><section aria-label='Games'>");
