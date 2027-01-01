@@ -615,6 +615,8 @@ static void ps_download(ps_job *j) {
     int n = 0, keep = 0, retry = 1, conn = -1;
     pthread_attr_init(&attr);
     pthread_attr_setstacksize(&attr, 512 * 1024);      /* HTTPS runs on this stack */
+    /* With PS_WORKERS 1 (host tests) the loop never runs, so th[n] is never indexed with -1. */
+    /* cppcheck-suppress negativeIndex */
     while (n < PS_WORKERS - 1 && n < j->count - 1 && !pthread_create(&th[n], &attr, ps_worker, &q)) n++;
     pthread_attr_destroy(&attr);
     ps_worker(&q);
