@@ -705,7 +705,7 @@ static const char page_head[] =
     "background:#0c111a;color:var(--text);font:inherit}.search:focus{outline:2px solid var(--blue);outline-offset:1px}"
     ".game[hidden]{display:none}"
     "ul{margin:6px 0 0;padding-left:18px}small{color:var(--muted)}"
-    ".logs a,.logs button{display:block}.logs button{width:100%;margin-right:0}"
+    ".logs a,.logs button{display:block}.logs a{text-decoration:none}.logs button{width:100%;margin-right:0}"
     "</style><script>/* the browser of older firmwares has no <dialog>: it gets the legacy panel */"
     "if(typeof document.createElement('dialog').showModal!=='function')location.replace('/legacy');</script>"
     "<script src=/panel.js></script></head><body>";
@@ -925,7 +925,7 @@ static const char legacy_head[] =
     ".what b,.what small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.what b{font-size:14px}"
     ".more{position:absolute;top:0;width:38px;height:62px;margin:0;padding:0;font-size:22px}.more[disabled]{opacity:.3}#older{right:0}#newer{left:0}"
     "details summary{cursor:pointer;color:#95a2b8;font-size:13px}ul{margin:6px 0 0;padding-left:18px}small{color:#95a2b8}"
-    ".logs a,.logs button{display:block}.logs button{width:100%;margin-right:0}"
+    ".logs a,.logs button{display:block}.logs a{text-decoration:none}.logs button{width:100%;margin-right:0}"
     "</style></head><body>";
 
 static void legacy_header(sbuf *b, const char *msg) {
@@ -2369,10 +2369,9 @@ int main(void) {
         } else if (post && !strcmp(path, "/patches/banner")) {
             char show[4]; int value = !form_value(form_body, "show", show, sizeof show) && !strcmp(show, "1");
             int failed = value ? unlink(HIDE_UPDATES_PATH) && errno != ENOENT : write_file(HIDE_UPDATES_PATH, "", 0);
-            const char *amsg = failed ? "Patch updates banner: setting not saved"
-                                      : value ? "Patch updates banner shown" : "Patch updates banner hidden";
-            log_line("panel: %s", amsg);
-            serve_page(fd, amsg);
+            if (failed) log_line("panel: Patch updates banner setting not saved (errno %d)", errno);
+            else log_line("panel: Patch updates banner %s", value ? "shown" : "hidden");
+            serve_page(fd, failed ? "Patch updates banner: setting not saved" : NULL);   /* the page itself shows the change */
         } else if (!strcmp(method, "GET") && !strncmp(path, "/patches/status", 15)) {
             serve_patches_status(fd);
         } else if (post && !strcmp(path, "/boost/set")) {
